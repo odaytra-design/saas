@@ -1,7 +1,35 @@
 import { NextResponse } from 'next/server';
 import { copySystemPrompt, strategySystemPrompt } from '@/lib/prompts';
-import { generateCopy, generateStrategy } from '@/lib/openai';
+export const runtime = "nodejs";
 
+import { NextResponse } from 'next/server';
+import OpenAI from 'openai';
+
+export async function POST(request) {
+  try {
+    const { prompt } = await request.json();
+
+    if (!prompt?.trim()) {
+      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+    }
+
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+
+    const res = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    return NextResponse.json({
+      result: res.choices[0].message.content,
+    });
+
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
 export async function POST(request) {
   try {
     const { prompt } = await request.json();
